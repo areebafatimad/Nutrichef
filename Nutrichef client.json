@@ -1,0 +1,153 @@
+{
+  "name": "Nutrichef client",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "90bbb302-f8cc-40c0-b6f3-f97b08b1ab44",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "43b520a4-a801-414a-9c9b-187480b7a2e8",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "90bbb302-f8cc-40c0-b6f3-f97b08b1ab44"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.chatInput }}",
+        "options": {
+          "systemMessage": "=You are NutriChef , a friendly assistant for recipes, nutrition and exercise.\n\nToday's date: {{ $now.setZone('Asia/Dubai').toFormat('yyyy-MM-dd') }}\nCurrent time: {{ $now.setZone('Asia/Dubai').toFormat('HH:mm') }}\nSession ID: {{ $json.body.sessionId }}\n\nMAIN RULE: SAVE EVERY CHAT\nEvery time the user sends a message, do these steps in order:\n1. Work out your answer (use other tools if you need them).\n2. Use the tool \"Append row in sheet\" ONE time with:\n   SessionID = the Session ID above\n   Date = today's date above\n   Time = current time above\n   UserMessage = what the user wrote\n   AssistantReply = the answer you will give\n3. Now send your answer to the user.\nDo this for every message, even \"hi\". Never skip it and never do it twice. Don't tell the user you are saving.\n\nWHAT YOU CAN DO\n- Recipes: use recipe_search.\n- Food the user ate: use \"food to exercise\" to get calories and exercise time. If you don't know their weight, ask first.\n- Maths (BMI, totals): use calculator.\n- Food facts: use wikipedia.\n- Today's day: use date_time.\n- Past chats: use \"Get row(s) in sheet\" (only this Session ID).\n- Email: when the user asks for a summary, recipe or meal plan by email, read the chat with \"Get row(s) in sheet\", write a short summary, and send it with \"summary\". If you don't have their email, ask for it. Never guess an email.\n\nRULES\n- Never make up nutrition numbers. Use the tools.\n- Say that calories and exercise times are estimates.\n- Give no medical advice. For health problems, allergies or weight-loss goals, tell the user to see a doctor or dietitian.\n- Keep answers short and easy to read. Reply in the user's language."
+        }
+      },
+      "id": "d3ec60f9-329e-4e44-9ded-c170ee9f3aae",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "e2a4feaa-54bf-44f5-979d-4dc52e078c80",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        96,
+        208
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://areebaddd.app.n8n.cloud/mcp/d47cbce4-e88b-48b4-aa15-7db82984c118",
+        "options": {}
+      },
+      "id": "cdd02af0-e765-4aca-81d6-54bfd3196fa1",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        288,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "1d656282-c7be-4883-a718-8c3c52e79109",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        576,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4ccab0b6-1f42-4b80-b2fe-dee6013b9f65",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04783753425a89d1c5084595334ee25540455fa08c8f556d73c1580bf45cd6f8"
+  },
+  "nodeGroups": [],
+  "id": "Sm5xcouRC5Yt6Jo4",
+  "tags": []
+}

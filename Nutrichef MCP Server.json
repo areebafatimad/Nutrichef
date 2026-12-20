@@ -1,0 +1,320 @@
+{
+  "name": "Nutrichef MCP Server",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "d47cbce4-e88b-48b4-aa15-7db82984c118"
+      },
+      "id": "1417f12c-e830-49d6-a1c5-f90ffad6e340",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        80,
+        -208
+      ],
+      "webhookId": "d47cbce4-e88b-48b4-aa15-7db82984c118"
+    },
+    {
+      "parameters": {},
+      "id": "cd987dd9-a2a6-49dd-8a0e-59b53f8334e9",
+      "name": "calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "6065c8f5-adf0-481c-ba83-73df38077f2b",
+      "name": "wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c58174c2-7d9e-47f9-8c06-1b4d0bd6528a",
+      "name": "date_time",
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search recipes with nutrition info (Spoonacular). Use query for the dish or ingredient; diet and maxCalories are optional (leave empty if not needed).",
+        "url": "={{ 'https://api.spoonacular.com/recipes/complexSearch?number=3&minCalories=0&apiKey=47e475854732419bb13c4b0f8c99724f&query=' + encodeURIComponent($fromAI('query', `Dish or main ingredient to search for`, 'string')) + ($fromAI('diet', `Diet such as vegetarian, vegan, gluten free. Empty if none`, 'string') ? '&diet=' + encodeURIComponent($fromAI('diet', `Diet such as vegetarian, vegan, gluten free. Empty if none`, 'string')) : '') + ($fromAI('maxCalories', `Maximum calories. Empty if none`, 'string') ? '&maxCalories=' + encodeURIComponent($fromAI('maxCalories', `Maximum calories. Empty if none`, 'string')) : '') }}",
+        "options": {}
+      },
+      "id": "fba4a86b-ffb1-4ade-9133-d65d7ccfb189",
+      "name": "recipe_search",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        32,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1SskcdK2qiNmm_V6Q40nYjACgal_xboiWw1ErySWZUkg",
+          "mode": "list",
+          "cachedResultName": "Nutrichef chat log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SskcdK2qiNmm_V6Q40nYjACgal_xboiWw1ErySWZUkg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SskcdK2qiNmm_V6Q40nYjACgal_xboiWw1ErySWZUkg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "user message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('user_message', ``, 'string') }}",
+            "AI response": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('AI_response', ``, 'string') }}",
+            "time and date stamp": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('time_and_date_stamp', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user message",
+              "displayName": "user message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI response",
+              "displayName": "AI response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time and date stamp",
+              "displayName": "time and date stamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6cf36a20-1c55-40e9-a274-5e2fcc8ee78a",
+      "name": "Append row in sheet in Google Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        64
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qqWNm7HeUgaq0fKk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1i6sf5X0lLgjhwnweto3jkZ_Uw7fFxdfvGO1vNF1wpoY",
+          "mode": "list",
+          "cachedResultName": "meals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i6sf5X0lLgjhwnweto3jkZ_Uw7fFxdfvGO1vNF1wpoY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1556328397,
+          "mode": "list",
+          "cachedResultName": "Meals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i6sf5X0lLgjhwnweto3jkZ_Uw7fFxdfvGO1vNF1wpoY/edit#gid=1556328397"
+        },
+        "options": {}
+      },
+      "id": "83ca820c-5660-484d-b892-1bea9ec15e91",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -224,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qqWNm7HeUgaq0fKk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Send a message in GmaiEmails the user a nutrition summary of the food items discussed in this chat. Use only when the user asks to be emailed the nutrition, and only after the user has typed their own email address.",
+        "sendTo": "areebafatima1972@gmail.com",
+        "subject": "summary",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "20f440d1-d0cd-4a68-b15a-47cc39e40cc1",
+      "name": "summary",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        112
+      ],
+      "webhookId": "3829e7a5-eb43-42da-a3c0-69719c7c5f4c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OKTwcUFjlODnkuSA",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use when the user says what they ate and wants exercise advice.\nInput JSON: {\"foods\":[{\"name\":\"biryani\",\"quantity\":1},{\"name\":\"roti\",\"quantity\":2}],\"weight_kg\":62}\nOptional per food: \"calories\" (total for that item, use when the food is not in the table, taken from the nutrition tool).\nReturns total calories, foods not found, and minutes of exercise needed. Ask the user for weight_kg first if unknown.",
+        "jsCode": "// calories per ONE serving (approximate)\nconst FOOD = {\n  biryani: 490, \"chicken karahi\": 350, karahi: 350, nihari: 450, haleem: 380,\n  \"daal chawal\": 420, daal: 180, \"dal\": 180, rice: 205, chawal: 205,\n  roti: 100, chapati: 100, naan: 260, paratha: 300, puri: 150,\n  samosa: 260, pakora: 50, \"chicken tikka\": 220, \"seekh kebab\": 150,\n  \"aloo gobi\": 160, \"chana masala\": 270, \"palak paneer\": 280,\n  halwa: 300, \"gulab jamun\": 150, kheer: 250, lassi: 180,\n  chai: 90, tea: 90, \"milk\": 150, coffee: 60, juice: 110,\n  egg: 75, \"fried egg\": 90, omelette: 150, bread: 80, butter: 35,\n  chicken: 240, fish: 200, beef: 270, salad: 60, yogurt: 100, raita: 70,\n  apple: 95, banana: 105, orange: 62, mango: 200, dates: 70,\n  burger: 500, pizza: 285, fries: 365, sandwich: 300, shawarma: 450,\n  noodles: 320, pasta: 330, \"ice cream\": 210, cake: 350, biscuit: 50,\n  chocolate: 150, \"cold drink\": 140, soda: 140\n};\n\nconst MET = {\n  walking: 3.5, brisk_walking: 4.3, jogging: 7, running: 9.8,\n  cycling: 7.5, swimming: 6, skipping_rope: 11, dancing: 5,\n  hiit: 8, climbing_stairs: 8, yoga: 2.5\n};\n\nlet d;\ntry { d = typeof query === 'string' ? JSON.parse(query) : query; }\ncatch (e) { return 'Error: input must be JSON. See tool description.'; }\n\nconst weight = Number(d.weight_kg);\nif (!weight) return 'Error: weight_kg is missing. Ask the user for their weight.';\nif (!Array.isArray(d.foods) || d.foods.length === 0)\n  return 'Error: foods list is missing.';\n\nconst keys = Object.keys(FOOD).sort((a, b) => b.length - a.length);\nlet total = 0;\nconst items = [], notFound = [];\n\nfor (const f of d.foods) {\n  const name = String(f.name || '').toLowerCase().trim();\n  const qty = Number(f.quantity) || 1;\n  let cal = null;\n  if (f.calories !== undefined && Number(f.calories) > 0) {\n    cal = Number(f.calories);\n  } else {\n    const key = keys.find(k => name.includes(k));\n    if (key) cal = FOOD[key] * qty;\n  }\n  if (cal === null) { notFound.push(name); continue; }\n  total += cal;\n  items.push({ food: name, quantity: qty, calories: Math.round(cal) });\n}\n\nif (total === 0) {\n  return JSON.stringify({ error: 'No foods found', notFound,\n    hint: 'Look up these foods with the nutrition tool and call again with \"calories\".' });\n}\n\nconst pct = Number(d.burn_percent) || 100;\nconst target = total * pct / 100;\nconst exercises = Object.entries(MET).map(([exercise, met]) => ({\n  exercise, minutes: Math.round((target * 60) / (met * weight))\n}));\n\nreturn JSON.stringify({\n  items, total_calories: Math.round(total), calories_to_burn: Math.round(target),\n  not_found: notFound, exercise_minutes: exercises,\n  note: 'Estimates only. Not medical advice.'\n});"
+      },
+      "id": "0c7630fe-8cfc-43f4-bf56-e2592da59df4",
+      "name": "food to exercise",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        160
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "date_time": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "recipe_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "summary": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "food to exercise": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "496dce92-1beb-4ed6-9f8b-debf612e906d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "04783753425a89d1c5084595334ee25540455fa08c8f556d73c1580bf45cd6f8"
+  },
+  "nodeGroups": [],
+  "id": "UjYbrtvbuNnM5Byq",
+  "tags": []
+}
