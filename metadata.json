@@ -1,0 +1,6 @@
+{
+  "name": "NutriChef",
+  "description": "Your personal AI companion for recipes, nutrition, exercise estimates and wellness.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

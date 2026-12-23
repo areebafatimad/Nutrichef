@@ -1,0 +1,4305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NutriChef — Eat Smart. Live Healthy.</title>
+    <meta
+      name="description"
+      content="NutriChef is your personal AI companion for healthy recipes, nutrition, calories, exercise estimates, and wellness information."
+    />
+    <meta property="og:title" content="NutriChef — Eat Smart. Live Healthy." />
+    <meta
+      property="og:description"
+      content="Your personal companion for recipes, nutrition and fitness."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* =========================================================
+         DESIGN TOKENS & THEME VARIABLES
+         ========================================================= */
+      :root {
+        --green: #1e4d3b;
+        --green-dark: #173b2d;
+        --green-mid: #2c654f;
+        --green-soft: #e8f1ea;
+        --green-soft-hover: #dae9dd;
+        --bg: #faf8f3;
+        --surface: #ffffff;
+        --surface-alt: #f3f1ea;
+        --peach: #f5c79a;
+        --peach-hover: #edb986;
+        --peach-ink: #1c2b24;
+        --text: #1c2b24;
+        --muted: #6b7a72;
+        --border: #e7e5dd;
+        --danger-bg: #fdf0ee;
+        --danger-border: #efc4be;
+        --danger-text: #8e2e24;
+        --online: #2e9e68;
+
+        --shadow-xs: 0 1px 2px rgba(28, 43, 36, 0.04);
+        --shadow-sm: 0 6px 20px rgba(28, 43, 36, 0.05);
+        --shadow-md: 0 14px 38px rgba(28, 43, 36, 0.08);
+        --shadow-lg: 0 24px 64px rgba(20, 34, 28, 0.16);
+
+        --radius-sm: 12px;
+        --radius-md: 20px;
+        --radius-lg: 24px;
+        --radius-xl: 28px;
+        --radius-pill: 999px;
+
+        --sidebar-w: 280px;
+        --topbar-h: 68px;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+        --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+        color-scheme: light;
+      }
+
+      [data-theme="dark"] {
+        --bg: #0e1512;
+        --surface: #16201b;
+        --surface-alt: #1b2822;
+        --text: #e7efe9;
+        --muted: #98a99f;
+        --border: #25342d;
+        --green-soft: #1a2d24;
+        --green-soft-hover: #21382d;
+        --danger-bg: #2e1817;
+        --danger-border: #5b2b27;
+        --danger-text: #f5b3aa;
+
+        --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.26);
+        --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 28px 72px rgba(0, 0, 0, 0.5);
+
+        color-scheme: dark;
+      }
+
+      /* =========================================================
+         BASE RESET & ACCESSIBILITY
+         ========================================================= */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-size: 16px;
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text);
+        background-color: var(--bg);
+        overflow-x: hidden;
+        transition: background-color 240ms var(--ease), color 240ms var(--ease);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2.5px solid var(--peach);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* =========================================================
+         APP SHELL LAYOUT
+         ========================================================= */
+      .app-shell {
+        display: flex;
+        min-height: 100dvh;
+        height: 100dvh;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        padding: 24px 18px 20px;
+        z-index: 40;
+        transition:
+          background-color 240ms var(--ease),
+          border-color 240ms var(--ease),
+          transform 280ms var(--ease);
+      }
+
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 6px 20px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: var(--green);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(30, 77, 59, 0.22);
+      }
+
+      .brand-name {
+        font-family: var(--font-serif);
+        font-size: 1.4rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+
+      .sidebar-close {
+        display: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: var(--radius-pill);
+        text-decoration: none;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--muted);
+        white-space: nowrap;
+        transition:
+          background-color 180ms var(--ease),
+          color 180ms var(--ease),
+          transform 160ms var(--ease);
+      }
+
+      .nav-item svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        opacity: 0.85;
+      }
+
+      .nav-item:hover {
+        background: var(--green-soft);
+        color: var(--text);
+      }
+
+      .nav-item.is-active {
+        background: var(--green);
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(30, 77, 59, 0.22);
+      }
+
+      .nav-item.is-active svg {
+        opacity: 1;
+      }
+
+      .sidebar-disclaimer {
+        margin-top: 16px;
+        padding: 14px 14px;
+        border-radius: 18px;
+        background: var(--green-soft);
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: var(--text);
+        transition: background-color 240ms var(--ease);
+      }
+
+      .sidebar-disclaimer svg {
+        width: 17px;
+        height: 17px;
+        color: var(--green);
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      [data-theme="dark"] .sidebar-disclaimer svg {
+        color: var(--peach);
+      }
+
+      .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(14, 21, 18, 0.45);
+        backdrop-filter: blur(2px);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 35;
+        transition: opacity 240ms var(--ease);
+      }
+
+      .sidebar-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* Main column */
+      .main-column {
+        flex: 1;
+        margin-left: var(--sidebar-w);
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        min-width: 0;
+      }
+
+      /* Top bar */
+      .topbar {
+        height: var(--topbar-h);
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 36px;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        z-index: 20;
+        transition: background-color 240ms var(--ease), border-color 240ms var(--ease);
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .menu-btn {
+        display: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 180ms var(--ease), transform 140ms var(--ease);
+      }
+
+      .menu-btn:active {
+        transform: scale(0.95);
+      }
+
+      .topbar-title {
+        font-family: var(--font-serif);
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .theme-toggle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        box-shadow: var(--shadow-xs);
+        transition:
+          background-color 180ms var(--ease),
+          border-color 180ms var(--ease),
+          transform 160ms var(--ease);
+      }
+
+      .theme-toggle:hover {
+        background: var(--green-soft);
+      }
+
+      .theme-toggle:active {
+        transform: scale(0.94);
+      }
+
+      .theme-toggle .icon-sun {
+        display: none;
+      }
+
+      [data-theme="dark"] .theme-toggle .icon-moon {
+        display: none;
+      }
+
+      [data-theme="dark"] .theme-toggle .icon-sun {
+        display: block;
+      }
+
+      /* Scrollable Content Area */
+      .content-scroll {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 32px 36px 96px;
+        scroll-behavior: smooth;
+      }
+
+      .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      /* Page View & Fade Transition */
+      .page-view {
+        display: none;
+      }
+
+      .page-view.is-active {
+        display: block;
+        animation: pageFadeIn 320ms var(--ease) both;
+      }
+
+      @keyframes pageFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* =========================================================
+         TYPOGRAPHY & SHARED SECTION STYLES
+         ========================================================= */
+      .page-header {
+        margin-bottom: 32px;
+        max-width: 68ch;
+      }
+
+      .page-header h2 {
+        font-family: var(--font-serif);
+        font-size: clamp(2rem, 3.2vw, 2.75rem);
+        font-weight: 500;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        margin: 0 0 12px;
+        text-wrap: balance;
+      }
+
+      .page-header p {
+        margin: 0;
+        font-size: 1.0625rem;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+
+      .section-block {
+        margin-top: 52px;
+      }
+
+      .section-head {
+        margin-bottom: 24px;
+      }
+
+      .section-head h2,
+      .section-head h3 {
+        font-family: var(--font-serif);
+        font-size: clamp(1.5rem, 2.3vw, 2rem);
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px;
+        text-wrap: balance;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+      }
+
+      /* Soft Photo Wrapper + Graceful Green Gradient Fallback */
+      .photo-frame {
+        position: relative;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 22% 24%, rgba(245, 199, 154, 0.24), transparent 52%),
+          linear-gradient(135deg, #275a45 0%, #1c4435 48%, #2e6b52 100%);
+      }
+
+      .photo-frame::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+        background-size: 20px 20px;
+        opacity: 0.45;
+        pointer-events: none;
+      }
+
+      .photo-frame .fallback-glyph {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(232, 241, 234, 0.55);
+        pointer-events: none;
+      }
+
+      .photo-frame .fallback-glyph svg {
+        width: 42px;
+        height: 42px;
+        stroke-width: 1.5;
+      }
+
+      .photo-frame img {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 420ms var(--ease), opacity 320ms var(--ease);
+      }
+
+      .photo-frame.is-broken img {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* =========================================================
+         HERO CARD (HOME)
+         ========================================================= */
+      .hero-card {
+        position: relative;
+        border-radius: var(--radius-xl);
+        background: var(--green);
+        color: #ffffff;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+        min-height: 420px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 3;
+        padding: 52px 44px 48px 52px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .hero-headline {
+        font-family: var(--font-serif);
+        font-size: clamp(2.4rem, 4.4vw, 3.65rem);
+        font-weight: 500;
+        line-height: 1.06;
+        letter-spacing: -0.028em;
+        margin: 0 0 16px;
+        color: #ffffff;
+        text-wrap: balance;
+      }
+
+      .hero-subtitle {
+        margin: 0 0 30px;
+        font-size: 1.08rem;
+        line-height: 1.55;
+        color: rgba(235, 245, 238, 0.88);
+        max-width: 44ch;
+      }
+
+      .hero-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        border-radius: var(--radius-pill);
+        padding: 6px 6px 6px 20px;
+        max-width: 560px;
+        box-shadow: 0 12px 30px rgba(14, 30, 23, 0.22);
+      }
+
+      .hero-input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: #1c2b24;
+        font-size: 0.96rem;
+        padding: 10px 4px;
+        outline: none;
+      }
+
+      .hero-input::placeholder {
+        color: #708077;
+      }
+
+      .hero-ask-btn {
+        border: 0;
+        background: var(--peach);
+        color: var(--peach-ink);
+        font-weight: 600;
+        font-size: 0.94rem;
+        padding: 11px 24px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition:
+          background-color 180ms var(--ease),
+          transform 140ms var(--ease);
+      }
+
+      .hero-ask-btn:hover {
+        background: var(--peach-hover);
+      }
+
+      .hero-ask-btn:active {
+        transform: scale(0.96);
+      }
+
+      .hero-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+        max-width: 600px;
+      }
+
+      .hero-chip {
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(255, 255, 255, 0.11);
+        color: #f3f9f5;
+        font-size: 0.84rem;
+        font-weight: 500;
+        padding: 8px 14px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        transition:
+          background-color 180ms var(--ease),
+          border-color 180ms var(--ease),
+          transform 160ms var(--ease);
+      }
+
+      .hero-chip:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.38);
+        transform: translateY(-1px);
+      }
+
+      .hero-chip:active {
+        transform: scale(0.97);
+      }
+
+      .hero-media {
+        position: relative;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at 70% 35%, rgba(245, 199, 154, 0.28), transparent 55%),
+          linear-gradient(135deg, #1e4d3b 0%, #2d6a50 60%, #173b2d 100%);
+        overflow: hidden;
+      }
+
+      .hero-media img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+      }
+
+      .hero-media.is-broken img {
+        opacity: 0;
+      }
+
+      .hero-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          #1e4d3b 0%,
+          rgba(30, 77, 59, 0.86) 18%,
+          rgba(30, 77, 59, 0.25) 55%,
+          rgba(30, 77, 59, 0.08) 100%
+        );
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* =========================================================
+         FEATURE GRID & CARDS
+         ========================================================= */
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+      }
+
+      .feature-card {
+        display: flex;
+        flex-direction: column;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        text-decoration: none;
+        box-shadow: var(--shadow-xs);
+        transition:
+          transform 220ms var(--ease),
+          box-shadow 220ms var(--ease),
+          border-color 220ms var(--ease);
+      }
+
+      .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: color-mix(in srgb, var(--green) 30%, var(--border));
+      }
+
+      .feature-card:hover .photo-frame img {
+        transform: scale(1.04);
+      }
+
+      .feature-card-media {
+        aspect-ratio: 16 / 10;
+        width: 100%;
+      }
+
+      .feature-card-body {
+        padding: 20px 22px 22px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+
+      .feature-card-title {
+        font-family: var(--font-serif);
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        margin: 0 0 8px;
+        color: var(--text);
+      }
+
+      .feature-card-desc {
+        margin: 0 0 16px;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        color: var(--muted);
+        flex: 1;
+      }
+
+      .feature-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--green);
+      }
+
+      [data-theme="dark"] .feature-link {
+        color: var(--peach);
+      }
+
+      .feature-link svg {
+        width: 15px;
+        height: 15px;
+        transition: transform 180ms var(--ease);
+      }
+
+      .feature-card:hover .feature-link svg {
+        transform: translateX(3px);
+      }
+
+      /* Steps Row */
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .step-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 26px 24px;
+        box-shadow: var(--shadow-xs);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .step-num {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--green-soft);
+        color: var(--green);
+        font-family: var(--font-serif);
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-variant-numeric: tabular-nums;
+      }
+
+      [data-theme="dark"] .step-num {
+        color: var(--peach);
+      }
+
+      .step-card h3 {
+        font-family: var(--font-serif);
+        font-size: 1.15rem;
+        font-weight: 500;
+        margin: 0;
+        line-height: 1.3;
+      }
+
+      .step-card p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      /* Info Cards Grid (Macros, Knowledge, Capabilities) */
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .info-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        box-shadow: var(--shadow-xs);
+        transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+      }
+
+      .info-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: var(--green-soft);
+        color: var(--green);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+      }
+
+      [data-theme="dark"] .icon-box {
+        color: var(--peach);
+      }
+
+      .icon-box svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      .info-card h3 {
+        font-family: var(--font-serif);
+        font-size: 1.18rem;
+        font-weight: 500;
+        margin: 0 0 8px;
+      }
+
+      .info-card p {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+
+      /* Sample Recipe Grid */
+      .recipe-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+
+      .recipe-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-xs);
+        display: flex;
+        flex-direction: column;
+        transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
+      }
+
+      .recipe-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .recipe-card:hover .photo-frame img {
+        transform: scale(1.04);
+      }
+
+      .recipe-media {
+        aspect-ratio: 16 / 10;
+        position: relative;
+      }
+
+      .example-tag {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 3;
+        background: var(--peach);
+        color: var(--peach-ink);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 5px 11px;
+        border-radius: var(--radius-pill);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      }
+
+      .recipe-body {
+        padding: 20px 22px;
+      }
+
+      .recipe-body h3 {
+        font-family: var(--font-serif);
+        font-size: 1.2rem;
+        font-weight: 500;
+        margin: 0 0 8px;
+      }
+
+      .recipe-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 0.88rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .recipe-meta .sep {
+        opacity: 0.55;
+      }
+
+      /* Visual Flow (Eat -> Calories -> Exercise, Ask -> Email -> Inbox) */
+      .flow-strip {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr auto 1fr;
+        align-items: center;
+        gap: 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px 26px;
+        box-shadow: var(--shadow-xs);
+      }
+
+      .flow-node {
+        text-align: center;
+        padding: 12px 10px;
+      }
+
+      .flow-node .icon-box {
+        margin: 0 auto 12px;
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+      }
+
+      .flow-node h3 {
+        font-family: var(--font-serif);
+        font-size: 1.15rem;
+        font-weight: 500;
+        margin: 0 0 4px;
+      }
+
+      .flow-node p {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      .flow-arrow {
+        color: var(--green);
+        opacity: 0.7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      [data-theme="dark"] .flow-arrow {
+        color: var(--peach);
+      }
+
+      /* Clean Editorial Data Tables */
+      .table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-xs);
+      }
+
+      .table-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+
+      .table-header h3 {
+        font-family: var(--font-serif);
+        font-size: 1.25rem;
+        font-weight: 500;
+        margin: 0;
+      }
+
+      .table-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: var(--radius-pill);
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      [data-theme="dark"] .table-label {
+        color: var(--peach);
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+        width: 100%;
+      }
+
+      table.data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.94rem;
+      }
+
+      table.data-table th,
+      table.data-table td {
+        padding: 14px 24px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      table.data-table th {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+        background: var(--surface-alt);
+        white-space: nowrap;
+      }
+
+      table.data-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      table.data-table tbody tr:hover td {
+        background: color-mix(in srgb, var(--green-soft) 45%, transparent);
+      }
+
+      table.data-table td.num,
+      table.data-table th.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .table-note {
+        padding: 14px 24px 18px;
+        font-size: 0.85rem;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        background: var(--surface-alt);
+      }
+
+      /* BMI Scale Graphic */
+      .bmi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-xs);
+      }
+
+      .bmi-card h3 {
+        font-family: var(--font-serif);
+        font-size: 1.3rem;
+        font-weight: 500;
+        margin: 0 0 8px;
+      }
+
+      .bmi-card > p {
+        margin: 0 0 24px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .bmi-bar {
+        display: grid;
+        grid-template-columns: 18.5fr 24fr 22fr 20fr;
+        gap: 6px;
+        height: 18px;
+        border-radius: var(--radius-pill);
+        overflow: hidden;
+        margin-bottom: 18px;
+      }
+
+      .bmi-seg {
+        border-radius: 6px;
+      }
+
+      .bmi-seg.under {
+        background: #6ea8d8;
+      }
+
+      .bmi-seg.healthy {
+        background: #2e855c;
+      }
+
+      .bmi-seg.over {
+        background: #f0b267;
+      }
+
+      .bmi-seg.obese {
+        background: #d96b59;
+      }
+
+      .bmi-legend {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .bmi-item {
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: var(--surface-alt);
+      }
+
+      .bmi-item-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 0.92rem;
+        margin-bottom: 4px;
+      }
+
+      .bmi-swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .bmi-range {
+        font-size: 0.88rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Try Asking Section */
+      .try-asking {
+        margin-top: 40px;
+        padding: 26px 28px;
+        border-radius: var(--radius-lg);
+        background: var(--green-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .try-asking-label {
+        font-family: var(--font-serif);
+        font-size: 1.15rem;
+        font-weight: 500;
+        color: var(--text);
+        margin: 0;
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .ask-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid color-mix(in srgb, var(--green) 22%, var(--border));
+        background: var(--surface);
+        color: var(--text);
+        font-size: 0.9rem;
+        font-weight: 500;
+        padding: 10px 16px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        box-shadow: var(--shadow-xs);
+        transition:
+          background-color 180ms var(--ease),
+          color 180ms var(--ease),
+          border-color 180ms var(--ease),
+          transform 160ms var(--ease);
+      }
+
+      .ask-chip svg {
+        width: 15px;
+        height: 15px;
+        color: var(--green);
+        flex-shrink: 0;
+      }
+
+      [data-theme="dark"] .ask-chip svg {
+        color: var(--peach);
+      }
+
+      .ask-chip:hover {
+        background: var(--green);
+        color: #ffffff;
+        border-color: var(--green);
+        transform: translateY(-1px);
+      }
+
+      .ask-chip:hover svg {
+        color: var(--peach);
+      }
+
+      .ask-chip:active {
+        transform: scale(0.97);
+      }
+
+      /* About Two-Column Grid */
+      .about-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+      }
+
+      .about-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        box-shadow: var(--shadow-xs);
+      }
+
+      .about-card h3 {
+        font-family: var(--font-serif);
+        font-size: 1.3rem;
+        font-weight: 500;
+        margin: 0 0 16px;
+      }
+
+      .clean-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .clean-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.94rem;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .clean-list svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .clean-list.can svg {
+        color: var(--green);
+      }
+
+      [data-theme="dark"] .clean-list.can svg {
+        color: var(--peach);
+      }
+
+      .clean-list.cannot svg {
+        color: #b85c4f;
+      }
+
+      .built-with-card {
+        margin-top: 28px;
+        padding: 22px 26px;
+        border-radius: var(--radius-lg);
+        background: var(--green-soft);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 0.95rem;
+        color: var(--text);
+      }
+
+      .built-with-card strong {
+        font-family: var(--font-serif);
+        font-weight: 500;
+        font-size: 1.05rem;
+      }
+
+      /* =========================================================
+         FLOATING CHAT LAUNCHER & PANEL
+         ========================================================= */
+      .chat-launcher {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--green);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 60;
+        box-shadow: 0 12px 30px rgba(23, 59, 45, 0.34);
+        transition:
+          background-color 180ms var(--ease),
+          transform 200ms var(--ease),
+          opacity 200ms var(--ease);
+        animation: launcherPulseOnce 1.8s ease-out 0.6s 1;
+      }
+
+      .chat-launcher:hover {
+        background: var(--green-dark);
+        transform: translateY(-2px) scale(1.03);
+      }
+
+      .chat-launcher:active {
+        transform: scale(0.95);
+      }
+
+      .chat-launcher.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(0.85);
+      }
+
+      .chat-launcher-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        background: var(--peach);
+        color: var(--peach-ink);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        padding: 3px 6px;
+        border-radius: var(--radius-pill);
+        border: 2px solid var(--bg);
+        line-height: 1;
+      }
+
+      @keyframes launcherPulseOnce {
+        0% {
+          box-shadow: 0 12px 30px rgba(23, 59, 45, 0.34), 0 0 0 0 rgba(30, 77, 59, 0.45);
+        }
+        70% {
+          box-shadow: 0 12px 30px rgba(23, 59, 45, 0.34), 0 0 0 16px rgba(30, 77, 59, 0);
+        }
+        100% {
+          box-shadow: 0 12px 30px rgba(23, 59, 45, 0.34), 0 0 0 0 rgba(30, 77, 59, 0);
+        }
+      }
+
+      /* Chat Panel */
+      .chat-panel {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        width: 420px;
+        height: min(640px, calc(100dvh - 48px));
+        border-radius: var(--radius-lg);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 70;
+        opacity: 0;
+        transform: translateY(22px) scale(0.97);
+        pointer-events: none;
+        visibility: hidden;
+        transition:
+          opacity 240ms var(--ease),
+          transform 280ms var(--ease),
+          visibility 280ms;
+      }
+
+      .chat-panel.is-open {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+        visibility: visible;
+      }
+
+      .chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 16px 16px 16px 18px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .chat-header-info {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+      }
+
+      .chat-logo-sm {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--green);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .chat-title-wrap {
+        min-width: 0;
+      }
+
+      .chat-title {
+        font-family: var(--font-serif);
+        font-size: 1.05rem;
+        font-weight: 600;
+        line-height: 1.2;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .chat-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 1px;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--online);
+      }
+
+      .chat-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .chat-new-btn {
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 0.78rem;
+        font-weight: 500;
+        padding: 6px 11px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 160ms var(--ease);
+      }
+
+      .chat-new-btn:hover {
+        background: var(--green-soft);
+      }
+
+      .chat-close-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 160ms var(--ease), color 160ms var(--ease);
+      }
+
+      .chat-close-btn:hover {
+        background: var(--green-soft);
+        color: var(--text);
+      }
+
+      /* Messages Area */
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        scroll-behavior: smooth;
+      }
+
+      .chat-empty {
+        margin: auto 0;
+        text-align: center;
+        padding: 18px 14px;
+      }
+
+      .chat-empty-mark {
+        width: 52px;
+        height: 52px;
+        border-radius: 18px;
+        background: var(--green-soft);
+        color: var(--green);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 14px;
+      }
+
+      [data-theme="dark"] .chat-empty-mark {
+        color: var(--peach);
+      }
+
+      .chat-empty p {
+        margin: 0 auto 20px;
+        font-size: 0.94rem;
+        line-height: 1.55;
+        color: var(--text);
+        max-width: 32ch;
+      }
+
+      .chat-empty-chips {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .chat-empty-chip {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding: 9px 14px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        max-width: 100%;
+        transition:
+          background-color 160ms var(--ease),
+          border-color 160ms var(--ease),
+          transform 140ms var(--ease);
+      }
+
+      .chat-empty-chip:hover {
+        background: var(--green-soft);
+        border-color: color-mix(in srgb, var(--green) 30%, var(--border));
+        transform: translateY(-1px);
+      }
+
+      /* Message Bubbles */
+      .msg-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        animation: msgIn 220ms var(--ease) both;
+      }
+
+      @keyframes msgIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .msg-row.user {
+        justify-content: flex-end;
+      }
+
+      .msg-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--green);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .msg-avatar svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .msg-col {
+        display: flex;
+        flex-direction: column;
+        max-width: 84%;
+        min-width: 0;
+      }
+
+      .msg-row.user .msg-col {
+        align-items: flex-end;
+      }
+
+      .msg-bubble {
+        padding: 11px 14px;
+        border-radius: 18px;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+      }
+
+      .msg-row.user .msg-bubble {
+        background: var(--green);
+        color: #ffffff;
+        border-bottom-right-radius: 6px;
+        white-space: pre-wrap;
+      }
+
+      .msg-row.assistant .msg-bubble {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 6px;
+        box-shadow: var(--shadow-xs);
+      }
+
+      .msg-row.error .msg-bubble {
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border: 1px solid var(--danger-border);
+        border-bottom-left-radius: 6px;
+      }
+
+      .msg-footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 5px;
+        padding: 0 4px;
+      }
+
+      .msg-time {
+        font-size: 0.72rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .copy-btn {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.74rem;
+        font-weight: 500;
+        padding: 2px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: color 150ms var(--ease), background-color 150ms var(--ease);
+      }
+
+      .copy-btn:hover {
+        color: var(--text);
+        background: var(--green-soft);
+      }
+
+      .copy-btn.is-copied {
+        color: var(--green);
+      }
+
+      [data-theme="dark"] .copy-btn.is-copied {
+        color: var(--peach);
+      }
+
+      .retry-btn {
+        margin-top: 10px;
+        border: 1px solid var(--danger-border);
+        background: var(--surface);
+        color: var(--danger-text);
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 150ms var(--ease);
+      }
+
+      .retry-btn:hover {
+        background: var(--danger-bg);
+      }
+
+      /* Typing Indicator */
+      .typing-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 2px;
+      }
+
+      .typing-dots span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--muted);
+        animation: bounceDot 1.25s infinite ease-in-out both;
+      }
+
+      .typing-dots span:nth-child(2) {
+        animation-delay: 0.16s;
+      }
+
+      .typing-dots span:nth-child(3) {
+        animation-delay: 0.32s;
+      }
+
+      @keyframes bounceDot {
+        0%,
+        80%,
+        100% {
+          transform: translateY(0);
+          opacity: 0.45;
+        }
+        40% {
+          transform: translateY(-5px);
+          opacity: 1;
+        }
+      }
+
+      /* Rendered Markdown inside Assistant Bubbles */
+      .md-body > *:first-child {
+        margin-top: 0;
+      }
+
+      .md-body > *:last-child {
+        margin-bottom: 0;
+      }
+
+      .md-body p {
+        margin: 0 0 8px;
+      }
+
+      .md-body h1,
+      .md-body h2,
+      .md-body h3,
+      .md-body h4 {
+        font-family: var(--font-serif);
+        font-weight: 600;
+        line-height: 1.25;
+        margin: 12px 0 6px;
+      }
+
+      .md-body h1 {
+        font-size: 1.15rem;
+      }
+
+      .md-body h2 {
+        font-size: 1.07rem;
+      }
+
+      .md-body h3,
+      .md-body h4 {
+        font-size: 1rem;
+      }
+
+      .md-body ul,
+      .md-body ol {
+        margin: 6px 0 10px;
+        padding-left: 20px;
+      }
+
+      .md-body li {
+        margin-bottom: 4px;
+      }
+
+      .md-body strong {
+        font-weight: 600;
+      }
+
+      .md-body a {
+        color: var(--green);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      [data-theme="dark"] .md-body a {
+        color: var(--peach);
+      }
+
+      .md-body code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85em;
+        background: var(--surface-alt);
+        padding: 1px 5px;
+        border-radius: 5px;
+      }
+
+      .md-body pre {
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        overflow-x: auto;
+        font-size: 0.83rem;
+        margin: 8px 0;
+      }
+
+      .md-body pre code {
+        background: transparent;
+        padding: 0;
+      }
+
+      .md-body hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 10px 0;
+      }
+
+      .md-table-wrap {
+        margin: 10px 0;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow-x: auto;
+        background: var(--bg);
+      }
+
+      .md-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.83rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .md-table th,
+      .md-table td {
+        padding: 7px 10px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .md-table th {
+        font-weight: 600;
+        background: var(--surface-alt);
+        white-space: nowrap;
+      }
+
+      .md-table tr:last-child td {
+        border-bottom: 0;
+      }
+
+      /* Chat Composer */
+      .chat-composer {
+        padding: 12px 14px 12px;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .chat-input-box {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 6px 6px 6px 14px;
+        transition: border-color 160ms var(--ease);
+      }
+
+      .chat-input-box:focus-within {
+        border-color: var(--green);
+      }
+
+      [data-theme="dark"] .chat-input-box:focus-within {
+        border-color: var(--peach);
+      }
+
+      .chat-textarea {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        resize: none;
+        outline: none;
+        color: var(--text);
+        font-size: 0.93rem;
+        line-height: 1.45;
+        padding: 7px 0;
+        max-height: 118px;
+        overflow-y: auto;
+      }
+
+      .chat-textarea::placeholder {
+        color: var(--muted);
+      }
+
+      .chat-send-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--green);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+          background-color 160ms var(--ease),
+          transform 140ms var(--ease),
+          opacity 160ms var(--ease);
+      }
+
+      .chat-send-btn:hover:not(:disabled) {
+        background: var(--green-dark);
+      }
+
+      .chat-send-btn:active:not(:disabled) {
+        transform: scale(0.94);
+      }
+
+      .chat-send-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+
+      .chat-note {
+        margin: 8px 0 0;
+        text-align: center;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      /* =========================================================
+         RESPONSIVE BREAKPOINTS
+         ========================================================= */
+      @media (max-width: 1120px) {
+        .feature-grid,
+        .info-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .hero-card {
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.75fr);
+        }
+
+        .hero-content {
+          padding: 42px 32px 40px 40px;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          transform: translateX(-100%);
+          box-shadow: var(--shadow-lg);
+        }
+
+        .sidebar.is-open {
+          transform: translateX(0);
+        }
+
+        .sidebar-close {
+          display: inline-flex;
+        }
+
+        .main-column {
+          margin-left: 0;
+        }
+
+        .menu-btn {
+          display: inline-flex;
+        }
+
+        .topbar {
+          padding: 0 20px;
+        }
+
+        .content-scroll {
+          padding: 24px 20px 96px;
+        }
+
+        .hero-card {
+          grid-template-columns: 1fr;
+          min-height: 0;
+        }
+
+        .hero-media {
+          position: absolute;
+          inset: 0;
+          opacity: 0.24;
+        }
+
+        .hero-media::after {
+          background: linear-gradient(
+            180deg,
+            rgba(30, 77, 59, 0.75) 0%,
+            rgba(30, 77, 59, 0.92) 100%
+          );
+        }
+
+        .hero-content {
+          padding: 36px 26px 32px;
+        }
+
+        .steps-grid,
+        .about-grid,
+        .bmi-legend {
+          grid-template-columns: 1fr;
+        }
+
+        .flow-strip {
+          grid-template-columns: 1fr;
+          gap: 6px;
+          padding: 20px;
+        }
+
+        .flow-arrow {
+          transform: rotate(90deg);
+          padding: 2px 0;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .feature-grid,
+        .info-grid,
+        .recipe-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-form {
+          padding: 6px 6px 6px 14px;
+        }
+
+        .hero-ask-btn {
+          padding: 10px 18px;
+        }
+
+        table.data-table th,
+        table.data-table td {
+          padding: 12px 16px;
+        }
+
+        .table-header,
+        .table-note {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .chat-launcher {
+          right: 16px;
+          bottom: 16px;
+          width: 56px;
+          height: 56px;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .chat-panel {
+          inset: 0;
+          width: 100%;
+          height: 100dvh;
+          border-radius: 0;
+          border: 0;
+        }
+
+        .chat-header {
+          padding-top: max(14px, env(safe-area-inset-top));
+        }
+
+        .chat-composer {
+          padding-bottom: max(12px, env(safe-area-inset-bottom));
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Mobile Sidebar Backdrop -->
+      <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+      <!-- Fixed Left Sidebar -->
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-header">
+          <a href="#home" class="brand" data-nav="home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+              </svg>
+            </span>
+            <span class="brand-name">NutriChef</span>
+          </a>
+          <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav">
+          <a href="#home" class="nav-item is-active" data-nav="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span>Home</span>
+          </a>
+          <a href="#recipes" class="nav-item" data-nav="recipes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              <path d="M8 7h6" />
+              <path d="M8 11h8" />
+            </svg>
+            <span>Find Recipes</span>
+          </a>
+          <a href="#nutrition" class="nav-item" data-nav="nutrition">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z" />
+              <path d="M10 2c1 .5 2 2 2 5" />
+            </svg>
+            <span>Nutrition &amp; Calories</span>
+          </a>
+          <a href="#exercise" class="nav-item" data-nav="exercise">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+            <span>Food to Exercise</span>
+          </a>
+          <a href="#calculators" class="nav-item" data-nav="calculators">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="16" height="20" x="4" y="2" rx="2" />
+              <line x1="8" x2="16" y1="6" y2="6" />
+              <line x1="16" x2="16" y1="14" y2="18" />
+              <path d="M16 10h.01" />
+              <path d="M12 10h.01" />
+              <path d="M8 10h.01" />
+              <path d="M12 14h.01" />
+              <path d="M8 14h.01" />
+              <path d="M12 18h.01" />
+              <path d="M8 18h.01" />
+            </svg>
+            <span>Health Calculators</span>
+          </a>
+          <a href="#knowledge" class="nav-item" data-nav="knowledge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
+            <span>Food Knowledge</span>
+          </a>
+          <a href="#email" class="nav-item" data-nav="email">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <span>Email Summary</span>
+          </a>
+          <a href="#about" class="nav-item" data-nav="about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <path d="M12 17h.01" />
+            </svg>
+            <span>About</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-disclaimer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>General food and fitness information. Not medical advice.</span>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="menu-btn" id="menuBtn" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+            <h1 class="topbar-title" id="topbarTitle">Home</h1>
+          </div>
+          <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark and light mode">
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+          </button>
+        </header>
+
+        <main class="content-scroll" id="contentScroll">
+          <div class="page-container">
+            <!-- ==================== PAGE: HOME ==================== -->
+            <section class="page-view is-active" id="page-home" data-title="Home">
+              <div class="hero-card">
+                <div class="hero-content">
+                  <h2 class="hero-headline">Eat Smart. Live Healthy.</h2>
+                  <p class="hero-subtitle">
+                    Your personal companion for recipes, nutrition and fitness.
+                  </p>
+                  <form class="hero-form" id="heroForm" autocomplete="off">
+                    <label for="heroInput" class="sr-only">Ask NutriChef a question</label>
+                    <input
+                      type="text"
+                      id="heroInput"
+                      class="hero-input"
+                      placeholder="Tell me what you ate today or ask me anything about food..."
+                    />
+                    <button type="submit" class="hero-ask-btn">Ask</button>
+                  </form>
+                  <div class="hero-chips">
+                    <button type="button" class="hero-chip" data-ask="Suggest a healthy dinner">Suggest a healthy dinner</button>
+                    <button type="button" class="hero-chip" data-ask="Calculate my daily calories">Calculate my daily calories</button>
+                    <button type="button" class="hero-chip" data-ask="Analyze what I ate today">Analyze what I ate today</button>
+                    <button type="button" class="hero-chip" data-ask="Recommend exercise based on my meals">Recommend exercise based on my meals</button>
+                    <button type="button" class="hero-chip" data-ask="Find recipes using my ingredients">Find recipes using my ingredients</button>
+                  </div>
+                </div>
+                <div class="hero-media">
+                  <img
+                    src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=85"
+                    alt="Colorful fresh salad bowl with greens, vegetables, and herbs"
+                    referrerpolicy="no-referrer"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>Explore NutriChef</h2>
+                  <p>Browse clear guides on recipes, calories, movement, and everyday nutrition.</p>
+                </div>
+                <div class="feature-grid">
+                  <a href="#recipes" class="feature-card" data-nav="recipes">
+                    <div class="photo-frame feature-card-media">
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80"
+                        alt="Healthy homemade meal bowl with vegetables and poached egg"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="feature-card-body">
+                      <h3 class="feature-card-title">Find Recipes</h3>
+                      <p class="feature-card-desc">Discover meal ideas matched to your ingredients, dietary style, and calorie goals.</p>
+                      <span class="feature-link">
+                        Learn more
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </a>
+
+                  <a href="#nutrition" class="feature-card" data-nav="nutrition">
+                    <div class="photo-frame feature-card-media">
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=80"
+                        alt="Fresh fruits, grains, and vegetables arranged on a table"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="feature-card-body">
+                      <h3 class="feature-card-title">Nutrition &amp; Calories</h3>
+                      <p class="feature-card-desc">Understand macronutrients and view approximate calorie counts for everyday foods.</p>
+                      <span class="feature-link">
+                        Learn more
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </a>
+
+                  <a href="#exercise" class="feature-card" data-nav="exercise">
+                    <div class="photo-frame feature-card-media">
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=800&q=80"
+                        alt="Morning jog outdoors in soft natural sunlight"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="feature-card-body">
+                      <h3 class="feature-card-title">Food to Exercise</h3>
+                      <p class="feature-card-desc">Translate the calories in your meals into practical minutes of walking, jogging, or cycling.</p>
+                      <span class="feature-link">
+                        Learn more
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </a>
+
+                  <a href="#calculators" class="feature-card" data-nav="calculators">
+                    <div class="photo-frame feature-card-media">
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80"
+                        alt="Balanced wholesome salad and seasonal vegetables"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="feature-card-body">
+                      <h3 class="feature-card-title">Health Calculators</h3>
+                      <p class="feature-card-desc">Learn how BMI ranges and daily calorie targets work using your height and weight.</p>
+                      <span class="feature-link">
+                        Learn more
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </a>
+
+                  <a href="#knowledge" class="feature-card" data-nav="knowledge">
+                    <div class="photo-frame feature-card-media">
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1505253758473-96b7015fcd40?auto=format&fit=crop&w=800&q=80"
+                        alt="Nutritious ingredients including berries, herbs, and leafy greens"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="feature-card-body">
+                      <h3 class="feature-card-title">Food Knowledge</h3>
+                      <p class="feature-card-desc">Read simple explainers on vitamins, protein, healthy fats, hydration, and fibre.</p>
+                      <span class="feature-link">
+                        Learn more
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </a>
+
+                  <a href="#email" class="feature-card" data-nav="email">
+                    <div class="photo-frame feature-card-media">
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80"
+                        alt="Calm morning coffee beside a clean notebook"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="feature-card-body">
+                      <h3 class="feature-card-title">Email Summary</h3>
+                      <p class="feature-card-desc">Request a neat recap of your foods, calories, exercise ideas, and recipes in your inbox.</p>
+                      <span class="feature-link">
+                        Learn more
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                      </span>
+                    </div>
+                  </a>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h2>How it works</h2>
+                  <p>Three simple steps from your kitchen question to a clear answer.</p>
+                </div>
+                <div class="steps-grid">
+                  <div class="step-card">
+                    <span class="step-num">1</span>
+                    <h3>1. Tell NutriChef what you ate or want to cook</h3>
+                    <p>Open the floating assistant and describe your meal, ingredients, height and weight, or a nutrition question in everyday language.</p>
+                  </div>
+                  <div class="step-card">
+                    <span class="step-num">2</span>
+                    <h3>2. NutriChef looks up real data and does the maths</h3>
+                    <p>The assistant checks recipe details, calorie estimates, macronutrients, and activity equivalents so you do not have to calculate manually.</p>
+                  </div>
+                  <div class="step-card">
+                    <span class="step-num">3</span>
+                    <h3>3. Get clear answers, exercise ideas and an email summary</h3>
+                    <p>Read structured tables and practical suggestions right in chat, and ask to receive a tidy summary by email whenever you like.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PAGE: FIND RECIPES ==================== -->
+            <section class="page-view" id="page-recipes" data-title="Find Recipes">
+              <div class="page-header">
+                <h2>Find Recipes</h2>
+                <p>
+                  Ask the NutriChef assistant for meals tailored to what is already in your kitchen, the way you like to eat, and the calories you have in mind.
+                </p>
+              </div>
+
+              <div class="info-grid">
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  </div>
+                  <h3>By Ingredient</h3>
+                  <p>List two or three foods you have on hand and receive matching meal ideas with step-by-step preparation notes.</p>
+                </div>
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                  </div>
+                  <h3>By Diet Preference</h3>
+                  <p>Filter ideas for vegetarian, vegan, or gluten free cooking without spending time checking every label yourself.</p>
+                </div>
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                  </div>
+                  <h3>By Max Calories</h3>
+                  <p>Set an upper calorie limit per serving and view nutrition breakdowns including protein, carbs, and fat.</p>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <div class="section-head">
+                  <h3>Sample recipes you can expect</h3>
+                  <p>Illustrative examples showing typical cooking time and estimated calories per serving.</p>
+                </div>
+                <div class="recipe-grid">
+                  <article class="recipe-card">
+                    <div class="photo-frame recipe-media">
+                      <span class="example-tag">Example</span>
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2c-5 0-9 4-9 9s4 9 9 9 9-4 9-9"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80"
+                        alt="Lemon herb grilled salmon served with fresh greens"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="recipe-body">
+                      <h3>Lemon Herb Salmon &amp; Greens</h3>
+                      <div class="recipe-meta">
+                        <span>25 min</span>
+                        <span class="sep" aria-hidden="true">·</span>
+                        <span>480 kcal per serving</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="recipe-card">
+                    <div class="photo-frame recipe-media">
+                      <span class="example-tag">Example</span>
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=800&q=80"
+                        alt="Spiced chickpea and spinach curry in a bowl"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="recipe-body">
+                      <h3>Chickpea &amp; Spinach Curry</h3>
+                      <div class="recipe-meta">
+                        <span>30 min</span>
+                        <span class="sep" aria-hidden="true">·</span>
+                        <span>420 kcal per serving</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="recipe-card">
+                    <div class="photo-frame recipe-media">
+                      <span class="example-tag">Example</span>
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80"
+                        alt="Mediterranean vegetable and quinoa grain bowl"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="recipe-body">
+                      <h3>Mediterranean Quinoa Bowl</h3>
+                      <div class="recipe-meta">
+                        <span>15 min</span>
+                        <span class="sep" aria-hidden="true">·</span>
+                        <span>340 kcal per serving</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="recipe-card">
+                    <div class="photo-frame recipe-media">
+                      <span class="example-tag">Example</span>
+                      <span class="fallback-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"/></svg>
+                      </span>
+                      <img
+                        src="https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80"
+                        alt="Warm spiced lentil soup garnished with fresh herbs"
+                        loading="lazy"
+                        referrerpolicy="no-referrer"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="recipe-body">
+                      <h3>Spiced Lentil &amp; Tomato Soup</h3>
+                      <div class="recipe-meta">
+                        <span>35 min</span>
+                        <span class="sep" aria-hidden="true">·</span>
+                        <span>390 kcal per serving</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <div class="try-asking">
+                <p class="try-asking-label">Try asking</p>
+                <div class="chip-row">
+                  <button type="button" class="ask-chip" data-ask="Find vegetarian dinner recipes under 450 calories">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Find vegetarian dinner recipes under 450 calories</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="Suggest gluten free recipes using chicken and spinach">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Suggest gluten free recipes using chicken and spinach</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="Give me a quick vegan lunch recipe with chickpeas">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Give me a quick vegan lunch recipe with chickpeas</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PAGE: NUTRITION & CALORIES ==================== -->
+            <section class="page-view" id="page-nutrition" data-title="Nutrition &amp; Calories">
+              <div class="page-header">
+                <h2>Nutrition &amp; Calories</h2>
+                <p>
+                  Every meal is built from energy (calories) and nutrients that support movement, focus, and steady health. Here is a plain-language overview.
+                </p>
+              </div>
+
+              <div class="info-grid">
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                  </div>
+                  <h3>Calories</h3>
+                  <p>A unit of energy your body receives from food and uses for breathing, thinking, and moving throughout the day.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                  </div>
+                  <h3>Protein</h3>
+                  <p>Helps repair muscle, build enzymes, and keep you feeling full. Found in eggs, poultry, lentils, dairy, fish, and tofu.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/></svg>
+                  </div>
+                  <h3>Carbohydrates</h3>
+                  <p>Your body's preferred source of quick and steady energy, found in rice, roti, oats, fruit, vegetables, and beans.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </div>
+                  <h3>Fat</h3>
+                  <p>Supports hormone production, brain health, and absorption of key vitamins. Nuts, seeds, olive oil, and fish offer quality fats.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                  </div>
+                  <h3>Fibre</h3>
+                  <p>Plant-based carbohydrates that aid smooth digestion, support gut health, and help steady blood sugar levels after meals.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m17 5-5 5-5-5"/><path d="m7 19 5-5 5 5"/></svg>
+                  </div>
+                  <h3>Micronutrients</h3>
+                  <p>Vitamins and minerals needed in small amounts to support immunity, strong bones, oxygen transport, and cellular energy.</p>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <div class="table-card">
+                  <div class="table-header">
+                    <h3>Common Foods &amp; Calories</h3>
+                    <span class="table-label">Approximate values</span>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Food</th>
+                          <th>Serving Size</th>
+                          <th class="num">Calories (kcal)</th>
+                          <th class="num">Protein (g)</th>
+                          <th class="num">Carbs (g)</th>
+                          <th class="num">Fat (g)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Biryani (chicken)</td>
+                          <td>1 medium plate (250 g)</td>
+                          <td class="num">380–450</td>
+                          <td class="num">16</td>
+                          <td class="num">52</td>
+                          <td class="num">14</td>
+                        </tr>
+                        <tr>
+                          <td>Roti (whole wheat)</td>
+                          <td>1 medium (40 g)</td>
+                          <td class="num">105–120</td>
+                          <td class="num">3</td>
+                          <td class="num">20</td>
+                          <td class="num">2</td>
+                        </tr>
+                        <tr>
+                          <td>Daal Chawal</td>
+                          <td>1 bowl (300 g)</td>
+                          <td class="num">330–380</td>
+                          <td class="num">12</td>
+                          <td class="num">58</td>
+                          <td class="num">7</td>
+                        </tr>
+                        <tr>
+                          <td>Samosa (vegetable)</td>
+                          <td>1 medium (90 g)</td>
+                          <td class="num">240–270</td>
+                          <td class="num">4</td>
+                          <td class="num">28</td>
+                          <td class="num">14</td>
+                        </tr>
+                        <tr>
+                          <td>Chai (milk tea, light sugar)</td>
+                          <td>1 cup (180 ml)</td>
+                          <td class="num">90–120</td>
+                          <td class="num">3</td>
+                          <td class="num">12</td>
+                          <td class="num">4</td>
+                        </tr>
+                        <tr>
+                          <td>Banana</td>
+                          <td>1 medium (118 g)</td>
+                          <td class="num">105</td>
+                          <td class="num">1</td>
+                          <td class="num">27</td>
+                          <td class="num">0.4</td>
+                        </tr>
+                        <tr>
+                          <td>Apple</td>
+                          <td>1 medium (182 g)</td>
+                          <td class="num">95</td>
+                          <td class="num">0.5</td>
+                          <td class="num">25</td>
+                          <td class="num">0.3</td>
+                        </tr>
+                        <tr>
+                          <td>Chicken Karahi</td>
+                          <td>1 serving (200 g)</td>
+                          <td class="num">310–350</td>
+                          <td class="num">26</td>
+                          <td class="num">7</td>
+                          <td class="num">21</td>
+                        </tr>
+                        <tr>
+                          <td>Egg (boiled)</td>
+                          <td>1 large (50 g)</td>
+                          <td class="num">75</td>
+                          <td class="num">6</td>
+                          <td class="num">0.5</td>
+                          <td class="num">5</td>
+                        </tr>
+                        <tr>
+                          <td>Lassi (sweetened)</td>
+                          <td>1 glass (250 ml)</td>
+                          <td class="num">180–230</td>
+                          <td class="num">7</td>
+                          <td class="num">28</td>
+                          <td class="num">7</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="table-note">
+                    Approximate values based on standard home-style portions. Actual numbers vary with oil, sugar, and recipe preparation.
+                  </div>
+                </div>
+              </div>
+
+              <div class="try-asking">
+                <p class="try-asking-label">Try asking</p>
+                <div class="chip-row">
+                  <button type="button" class="ask-chip" data-ask="How many calories are in biryani?">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>How many calories are in biryani?</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="Compare the protein in 2 eggs and 1 cup of daal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Compare the protein in 2 eggs and 1 cup of daal</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="Analyze what I ate today: 2 rotis, chicken karahi, and chai">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Analyze what I ate today: 2 rotis, chicken karahi, and chai</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PAGE: FOOD TO EXERCISE ==================== -->
+            <section class="page-view" id="page-exercise" data-title="Food to Exercise">
+              <div class="page-header">
+                <h2>Food to Exercise</h2>
+                <p>
+                  Tell NutriChef what you ate today, and it adds up the estimated calories to show how many minutes of everyday movement would balance them.
+                </p>
+              </div>
+
+              <div class="flow-strip" aria-label="How food converts to exercise minutes">
+                <div class="flow-node">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                  </div>
+                  <h3>Eat</h3>
+                  <p>Share the meals and portions you had today.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </div>
+                <div class="flow-node">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                  </div>
+                  <h3>Calories</h3>
+                  <p>NutriChef totals the approximate energy intake.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </div>
+                <div class="flow-node">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </div>
+                  <h3>Exercise minutes</h3>
+                  <p>See realistic time estimates across common activities.</p>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <div class="table-card">
+                  <div class="table-header">
+                    <h3>Minutes to burn 500 calories (70 kg person)</h3>
+                    <span class="table-label">Example</span>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Activity</th>
+                          <th>Typical Pace / Intensity</th>
+                          <th class="num">Approx. Minutes</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Walking</td>
+                          <td>Brisk pace (~5 km/h)</td>
+                          <td class="num">105–120 min</td>
+                        </tr>
+                        <tr>
+                          <td>Jogging</td>
+                          <td>Light steady run (~8 km/h)</td>
+                          <td class="num">50–55 min</td>
+                        </tr>
+                        <tr>
+                          <td>Cycling</td>
+                          <td>Moderate effort (~18 km/h)</td>
+                          <td class="num">55–65 min</td>
+                        </tr>
+                        <tr>
+                          <td>Swimming</td>
+                          <td>Moderate continuous laps</td>
+                          <td class="num">50–60 min</td>
+                        </tr>
+                        <tr>
+                          <td>Skipping rope</td>
+                          <td>Steady moderate rhythm</td>
+                          <td class="num">40–45 min</td>
+                        </tr>
+                        <tr>
+                          <td>Yoga</td>
+                          <td>Hatha or gentle flow</td>
+                          <td class="num">125–145 min</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="table-note">
+                    These values are estimates only. Actual energy expenditure depends on your body weight, age, fitness level, terrain, and workout intensity.
+                  </div>
+                </div>
+              </div>
+
+              <div class="try-asking">
+                <p class="try-asking-label">Try asking</p>
+                <div class="chip-row">
+                  <button type="button" class="ask-chip" data-ask="Today I ate biryani and 2 rotis">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Today I ate biryani and 2 rotis</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="How long should I walk to burn one samosa and chai?">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>How long should I walk to burn one samosa and chai?</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="Recommend light exercise after a 650 calorie dinner">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Recommend light exercise after a 650 calorie dinner</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PAGE: HEALTH CALCULATORS ==================== -->
+            <section class="page-view" id="page-calculators" data-title="Health Calculators">
+              <div class="page-header">
+                <h2>Health Calculators</h2>
+                <p>
+                  Understand how body mass index (BMI) and daily calorie estimates are calculated — then ask NutriChef to run the numbers for you.
+                </p>
+              </div>
+
+              <div class="info-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16h6"/><path d="M19 13v6"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/></svg>
+                  </div>
+                  <h3>Body Mass Index (BMI)</h3>
+                  <p>
+                    BMI compares your weight to your height to offer a broad screening category for adults. It does not measure muscle mass or body fat directly, so treat it as one helpful reference point rather than a diagnosis.
+                  </p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                  </div>
+                  <h3>Daily Calorie Needs</h3>
+                  <p>
+                    Your daily energy need estimates how many calories maintain your current weight based on resting metabolism and everyday activity. NutriChef uses your weight and height (plus optional age and activity level) to estimate this range.
+                  </p>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <div class="bmi-card">
+                  <h3>Adult BMI Category Scale</h3>
+                  <p>Share your weight (kg or lb) and height (cm or ft/in) in chat so NutriChef can calculate your exact value and explain what category it falls into.</p>
+
+                  <div class="bmi-bar" role="img" aria-label="BMI scale from underweight below 18.5, healthy 18.5 to 24.9, overweight 25 to 29.9, and obesity 30 and above">
+                    <div class="bmi-seg under"></div>
+                    <div class="bmi-seg healthy"></div>
+                    <div class="bmi-seg over"></div>
+                    <div class="bmi-seg obese"></div>
+                  </div>
+
+                  <div class="bmi-legend">
+                    <div class="bmi-item">
+                      <div class="bmi-item-head">
+                        <span class="bmi-swatch" style="background:#6ea8d8;" aria-hidden="true"></span>
+                        <span>Underweight</span>
+                      </div>
+                      <div class="bmi-range">Below 18.5</div>
+                    </div>
+                    <div class="bmi-item">
+                      <div class="bmi-item-head">
+                        <span class="bmi-swatch" style="background:#2e855c;" aria-hidden="true"></span>
+                        <span>Healthy</span>
+                      </div>
+                      <div class="bmi-range">18.5 – 24.9</div>
+                    </div>
+                    <div class="bmi-item">
+                      <div class="bmi-item-head">
+                        <span class="bmi-swatch" style="background:#f0b267;" aria-hidden="true"></span>
+                        <span>Overweight</span>
+                      </div>
+                      <div class="bmi-range">25.0 – 29.9</div>
+                    </div>
+                    <div class="bmi-item">
+                      <div class="bmi-item-head">
+                        <span class="bmi-swatch" style="background:#d96b59;" aria-hidden="true"></span>
+                        <span>Obesity</span>
+                      </div>
+                      <div class="bmi-range">30.0 and above</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="try-asking">
+                <p class="try-asking-label">Try asking</p>
+                <div class="chip-row">
+                  <button type="button" class="ask-chip" data-ask="I weigh 62 kg and I am 165 cm tall. What is my BMI?">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>I weigh 62 kg and I am 165 cm tall. What is my BMI?</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="Estimate daily calorie needs for a 70 kg, 175 cm moderately active adult">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Estimate daily calorie needs for a 70 kg, 175 cm moderately active adult</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PAGE: FOOD KNOWLEDGE ==================== -->
+            <section class="page-view" id="page-knowledge" data-title="Food Knowledge">
+              <div class="page-header">
+                <h2>Food Knowledge</h2>
+                <p>
+                  Clear, friendly fundamentals to help you read labels, build balanced plates, and make everyday food choices with confidence.
+                </p>
+              </div>
+
+              <div class="info-grid">
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+                  </div>
+                  <h3>Vitamins</h3>
+                  <p>Essential micronutrients that keep immunity, skin, vision, and energy steady. Eating a colourful mix of vegetables and fruit naturally covers a broad range.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                  </div>
+                  <h3>Protein</h3>
+                  <p>Made of amino acids that rebuild tissues and preserve strength. Pairing grains with lentils, beans, eggs, dairy, fish, or poultry helps you meet daily needs.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </div>
+                  <h3>Healthy Fats</h3>
+                  <p>Unsaturated fats in olive oil, avocado, walnuts, almonds, flaxseed, and oily fish support heart and brain health while making meals more satisfying.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>
+                  </div>
+                  <h3>Hydration</h3>
+                  <p>Water regulates body temperature, carries nutrients, and sharpens concentration. Sip steadily through the day and increase intake in hot weather or during exercise.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/></svg>
+                  </div>
+                  <h3>Fibre</h3>
+                  <p>Found in oats, legumes, whole grains, berries, and leafy greens. Fibre slows digestion gently, helping you feel satisfied longer after every meal.</p>
+                </div>
+
+                <div class="info-card">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10H12z"/></svg>
+                  </div>
+                  <h3>Portion Sizes</h3>
+                  <p>A practical plate rule: half colourful vegetables, a quarter quality protein, and a quarter whole-grain carbohydrates, with a drizzle of healthy fats.</p>
+                </div>
+              </div>
+
+              <div class="try-asking">
+                <p class="try-asking-label">Try asking</p>
+                <div class="chip-row">
+                  <button type="button" class="ask-chip" data-ask="What is vitamin B12 and which foods contain it?">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>What is vitamin B12 and which foods contain it?</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="What are the best plant-based sources of iron and protein?">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>What are the best plant-based sources of iron and protein?</span>
+                  </button>
+                  <button type="button" class="ask-chip" data-ask="How much water should an active adult drink each day?">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>How much water should an active adult drink each day?</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PAGE: EMAIL SUMMARY ==================== -->
+            <section class="page-view" id="page-email" data-title="Email Summary">
+              <div class="page-header">
+                <h2>Email Summary</h2>
+                <p>
+                  Finished chatting? You can ask NutriChef to send a clean, readable summary of your conversation straight to your email inbox — including foods eaten, calorie totals, exercise ideas, and any recipes you discussed.
+                </p>
+              </div>
+
+              <div class="flow-strip" aria-label="How email summary works">
+                <div class="flow-node">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  </div>
+                  <h3>Ask</h3>
+                  <p>Request a summary of your chat inside the assistant.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </div>
+                <div class="flow-node">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  </div>
+                  <h3>Give your email</h3>
+                  <p>Share the email address where you want the recap sent.</p>
+                </div>
+                <div class="flow-arrow" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </div>
+                <div class="flow-node">
+                  <div class="icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  </div>
+                  <h3>Check your inbox</h3>
+                  <p>Receive your structured notes to save or revisit later.</p>
+                </div>
+              </div>
+
+              <div class="section-block">
+                <div class="info-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                  <div class="info-card">
+                    <h3>Foods &amp; Calories</h3>
+                    <p>A concise breakdown of every meal or snack you logged during the conversation, along with approximate calorie totals.</p>
+                  </div>
+                  <div class="info-card">
+                    <h3>Exercise &amp; Recipes</h3>
+                    <p>All suggested activity durations and any recipes you asked for, neatly organized so they are easy to read while cooking.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="try-asking">
+                <p class="try-asking-label">Try asking</p>
+                <div class="chip-row">
+                  <button type="button" class="ask-chip" data-ask="Send me a summary of this chat">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Send me a summary of this chat</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PAGE: ABOUT ==================== -->
+            <section class="page-view" id="page-about" data-title="About">
+              <div class="page-header">
+                <h2>About NutriChef</h2>
+                <p>
+                  NutriChef is a calm, practical food, nutrition, and fitness companion designed to answer everyday questions quickly — from what to cook tonight to how your meals translate into movement.
+                </p>
+              </div>
+
+              <div class="about-grid">
+                <div class="about-card">
+                  <h3>What NutriChef can do</h3>
+                  <ul class="clean-list can">
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+                      <span>Suggest recipes based on your ingredients, dietary style, and calorie preferences.</span>
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+                      <span>Estimate calories, protein, carbs, fat, and fibre for everyday meals and foods.</span>
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+                      <span>Convert approximate meal calories into realistic exercise minutes across common activities.</span>
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+                      <span>Calculate BMI and daily calorie estimates when you share your height and weight.</span>
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>
+                      <span>Send a formatted summary of your conversation to your email on request.</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="about-card">
+                  <h3>What NutriChef cannot do</h3>
+                  <ul class="clean-list cannot">
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      <span>Provide medical advice, clinical nutrition therapy, or emergency guidance.</span>
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      <span>Diagnose health conditions, allergies, intolerances, or nutrient deficiencies.</span>
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      <span>Prescribe therapeutic diets for medical conditions such as diabetes, kidney disease, or eating disorders.</span>
+                    </li>
+                    <li>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      <span>Replace a qualified doctor, registered dietitian, or certified fitness professional.</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="built-with-card">
+                <strong>Built with n8n and the Model Context Protocol</strong>
+                <span>General food and fitness information. Not medical advice.</span>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Floating Chat Assistant Launcher -->
+    <button
+      type="button"
+      class="chat-launcher"
+      id="chatLauncher"
+      aria-label="Open NutriChef AI assistant"
+      aria-controls="chatPanel"
+      aria-expanded="false"
+    >
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+      <span class="chat-launcher-badge" aria-hidden="true">AI</span>
+    </button>
+
+    <!-- Single Floating Chat Assistant Panel -->
+    <section
+      class="chat-panel"
+      id="chatPanel"
+      role="dialog"
+      aria-modal="false"
+      aria-label="NutriChef Assistant"
+    >
+      <header class="chat-header">
+        <div class="chat-header-info">
+          <span class="chat-logo-sm" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+            </svg>
+          </span>
+          <div class="chat-title-wrap">
+            <h2 class="chat-title">NutriChef Assistant</h2>
+            <div class="chat-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>Online</span>
+            </div>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button type="button" class="chat-new-btn" id="newChatBtn" aria-label="Start a new chat">New chat</button>
+          <button type="button" class="chat-close-btn" id="chatCloseBtn" aria-label="Close chat assistant">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-messages" id="chatMessages" aria-live="polite" aria-relevant="additions text"></div>
+
+      <div class="chat-composer">
+        <div class="chat-input-box">
+          <label for="chatInput" class="sr-only">Message NutriChef Assistant</label>
+          <textarea
+            id="chatInput"
+            class="chat-textarea"
+            rows="1"
+            placeholder="Ask about recipes, calories, or exercise..."
+          ></textarea>
+          <button type="button" class="chat-send-btn" id="chatSendBtn" aria-label="Send message" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4Z" />
+              <path d="M22 2 11 13" />
+            </svg>
+          </button>
+        </div>
+        <p class="chat-note">General information, not medical advice.</p>
+      </div>
+    </section>
+
+    <script>
+      /* =========================================================
+         1. CONFIGURATION
+         ========================================================= */
+      const CONFIG = {
+        WEBHOOK_URL: "https://areebaddd.app.n8n.cloud/webhook/90bbb302-f8cc-40c0-b6f3-f97b08b1ab44",
+        AUTH_HEADER_NAME: "",
+        AUTH_HEADER_VALUE: "",
+        REQUEST_TIMEOUT_MS: 60000
+      };
+
+      /* =========================================================
+         2. CONSTANTS & STATE
+         ========================================================= */
+      const VALID_PAGES = [
+        "home",
+        "recipes",
+        "nutrition",
+        "exercise",
+        "calculators",
+        "knowledge",
+        "email",
+        "about"
+      ];
+
+      const PAGE_TITLES = {
+        home: "Home",
+        recipes: "Find Recipes",
+        nutrition: "Nutrition & Calories",
+        exercise: "Food to Exercise",
+        calculators: "Health Calculators",
+        knowledge: "Food Knowledge",
+        email: "Email Summary",
+        about: "About"
+      };
+
+      const EMPTY_SUGGESTIONS = [
+        "Suggest a healthy dinner",
+        "How many calories are in biryani?",
+        "I weigh 62 kg and I am 165 cm tall. What is my BMI?"
+      ];
+
+      const STORAGE_KEYS = {
+        theme: "nutrichef_theme",
+        sessionId: "nutrichef_session_id",
+        historyPrefix: "nutrichef_history_"
+      };
+
+      const MAX_HISTORY = 100;
+
+      const state = {
+        currentPage: "home",
+        chatOpen: false,
+        sessionId: "",
+        messages: [],
+        isSending: false,
+        lastFailedPrompt: null,
+        activeController: null
+      };
+
+      /* =========================================================
+         3. DOM REFERENCES
+         ========================================================= */
+      const el = {
+        sidebar: document.getElementById("sidebar"),
+        sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+        sidebarClose: document.getElementById("sidebarClose"),
+        menuBtn: document.getElementById("menuBtn"),
+        topbarTitle: document.getElementById("topbarTitle"),
+        themeToggle: document.getElementById("themeToggle"),
+        contentScroll: document.getElementById("contentScroll"),
+        heroForm: document.getElementById("heroForm"),
+        heroInput: document.getElementById("heroInput"),
+        chatLauncher: document.getElementById("chatLauncher"),
+        chatPanel: document.getElementById("chatPanel"),
+        chatCloseBtn: document.getElementById("chatCloseBtn"),
+        newChatBtn: document.getElementById("newChatBtn"),
+        chatMessages: document.getElementById("chatMessages"),
+        chatInput: document.getElementById("chatInput"),
+        chatSendBtn: document.getElementById("chatSendBtn")
+      };
+
+      /* =========================================================
+         4. STORAGE & UTILITIES
+         ========================================================= */
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeSetStorage(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (err) {
+          /* ignore storage quota or privacy errors */
+        }
+      }
+
+      function safeRemoveStorage(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (err) {
+          /* ignore storage errors */
+        }
+      }
+
+      function generateSessionId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        return "nc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 11);
+      }
+
+      function formatTime(dateInput) {
+        const d = dateInput ? new Date(dateInput) : new Date();
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function sanitizeUrl(rawUrl) {
+        const trimmed = String(rawUrl || "").trim();
+        if (!trimmed) return "";
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "mailto:") {
+            return parsed.href;
+          }
+          return "";
+        } catch (err) {
+          return "";
+        }
+      }
+
+      /* =========================================================
+         5. THEME MANAGEMENT
+         ========================================================= */
+      function applyTheme(theme) {
+        const resolved = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", resolved);
+        el.themeToggle.setAttribute(
+          "aria-label",
+          resolved === "dark" ? "Switch to light mode" : "Switch to dark mode"
+        );
+      }
+
+      function initTheme() {
+        const saved = safeGetStorage(STORAGE_KEYS.theme);
+        if (saved === "dark" || saved === "light") {
+          applyTheme(saved);
+          return;
+        }
+        const prefersDark =
+          window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+
+        if (window.matchMedia) {
+          const mq = window.matchMedia("(prefers-color-scheme: dark)");
+          const listener = (e) => {
+            if (!safeGetStorage(STORAGE_KEYS.theme)) {
+              applyTheme(e.matches ? "dark" : "light");
+            }
+          };
+          if (typeof mq.addEventListener === "function") {
+            mq.addEventListener("change", listener);
+          }
+        }
+      }
+
+      function toggleTheme() {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+        safeSetStorage(STORAGE_KEYS.theme, next);
+      }
+
+      /* =========================================================
+         6. SIDEBAR DRAWER & HASH NAVIGATION
+         ========================================================= */
+      function openSidebar() {
+        el.sidebar.classList.add("is-open");
+        el.sidebarBackdrop.classList.add("is-open");
+        el.menuBtn.setAttribute("aria-expanded", "true");
+      }
+
+      function closeSidebar() {
+        el.sidebar.classList.remove("is-open");
+        el.sidebarBackdrop.classList.remove("is-open");
+        el.menuBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function navigate(pageId, options) {
+        const opts = options || {};
+        const target = VALID_PAGES.includes(pageId) ? pageId : "home";
+        state.currentPage = target;
+
+        if (opts.updateHash !== false) {
+          const nextHash = "#" + target;
+          if (window.location.hash !== nextHash) {
+            window.location.hash = nextHash;
+          }
+        }
+
+        document.querySelectorAll(".page-view").forEach((view) => {
+          const isMatch = view.id === "page-" + target;
+          view.classList.toggle("is-active", isMatch);
+        });
+
+        document.querySelectorAll(".sidebar-nav .nav-item").forEach((link) => {
+          const isMatch = link.getAttribute("data-nav") === target;
+          link.classList.toggle("is-active", isMatch);
+          if (isMatch) {
+            link.setAttribute("aria-current", "page");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+
+        el.topbarTitle.textContent = PAGE_TITLES[target] || "NutriChef";
+        el.contentScroll.scrollTo({ top: 0, behavior: "auto" });
+        closeSidebar();
+      }
+
+      function handleHashChange() {
+        const raw = window.location.hash.replace(/^#/, "").trim().toLowerCase();
+        const page = VALID_PAGES.includes(raw) ? raw : "home";
+        navigate(page, { updateHash: false });
+      }
+
+      /* =========================================================
+         7. SAFE MARKDOWN PARSER (XSS-SAFE)
+         ========================================================= */
+      function renderInlineMarkdown(escapedLine) {
+        let out = escapedLine;
+
+        /* Protect inline code spans first */
+        const tokens = [];
+        const stash = (htmlSnippet) => {
+          const idx = tokens.push(htmlSnippet) - 1;
+          return "\u0000TOK" + idx + "\u0000";
+        };
+
+        out = out.replace(/`([^`\n]+)`/g, (_, code) => stash("<code>" + code + "</code>"));
+
+        /* Links [label](url) — stashed so bold/italic never corrupt attributes or URL underscores */
+        out = out.replace(/\[([^\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g, (_, label, url) => {
+          const decodedUrl = url.replace(/&amp;/g, "&");
+          const safe = sanitizeUrl(decodedUrl);
+          if (!safe) return label;
+          return stash(
+            '<a href="' +
+              escapeHtml(safe) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              label +
+              "</a>"
+          );
+        });
+
+        /* Bold (**text** or __text__) */
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+
+        /* Italic (*text* or _text_) */
+        out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+        out = out.replace(/(^|[^_\w])_([^_\n]+)_(?![\w])/g, "$1<em>$2</em>");
+
+        /* Restore protected tokens */
+        out = out.replace(/\u0000TOK(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || "");
+
+        return out;
+      }
+
+      function isTableSeparator(line) {
+        return /^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(line);
+      }
+
+      function splitTableRow(line) {
+        return line
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((cell) => cell.trim());
+      }
+
+      function renderMarkdown(rawText) {
+        const escaped = escapeHtml(String(rawText || "").replace(/\r\n/g, "\n"));
+        const lines = escaped.split("\n");
+        const html = [];
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+
+          /* Fenced code blocks */
+          if (/^```/.test(line.trim())) {
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !/^```/.test(lines[i].trim())) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            i++;
+            html.push("<pre><code>" + codeLines.join("\n") + "</code></pre>");
+            continue;
+          }
+
+          /* Blank line */
+          if (line.trim() === "") {
+            i++;
+            continue;
+          }
+
+          /* Horizontal rule */
+          if (/^\s*([-*_])\1{2,}\s*$/.test(line)) {
+            html.push("<hr />");
+            i++;
+            continue;
+          }
+
+          /* Headings */
+          const headingMatch = line.match(/^\s*(#{1,4})\s+(.+)$/);
+          if (headingMatch) {
+            const level = headingMatch[1].length;
+            html.push("<h" + level + ">" + renderInlineMarkdown(headingMatch[2].trim()) + "</h" + level + ">");
+            i++;
+            continue;
+          }
+
+          /* Markdown tables */
+          if (
+            line.includes("|") &&
+            i + 1 < lines.length &&
+            isTableSeparator(lines[i + 1])
+          ) {
+            const headers = splitTableRow(line);
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].includes("|") && lines[i].trim() !== "") {
+              rows.push(splitTableRow(lines[i]));
+              i++;
+            }
+            let tbl = '<div class="md-table-wrap"><table class="md-table"><thead><tr>';
+            headers.forEach((h) => {
+              tbl += "<th>" + renderInlineMarkdown(h) + "</th>";
+            });
+            tbl += "</tr></thead><tbody>";
+            rows.forEach((row) => {
+              tbl += "<tr>";
+              headers.forEach((_, colIdx) => {
+                tbl += "<td>" + renderInlineMarkdown(row[colIdx] || "") + "</td>";
+              });
+              tbl += "</tr>";
+            });
+            tbl += "</tbody></table></div>";
+            html.push(tbl);
+            continue;
+          }
+
+          /* Unordered list */
+          if (/^\s*(?:[-*]|•)\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*(?:[-*]|•)\s+/.test(lines[i])) {
+              items.push(lines[i].replace(/^\s*(?:[-*]|•)\s+/, ""));
+              i++;
+            }
+            html.push(
+              "<ul>" +
+                items.map((item) => "<li>" + renderInlineMarkdown(item) + "</li>").join("") +
+                "</ul>"
+            );
+            continue;
+          }
+
+          /* Ordered list */
+          if (/^\s*\d+\.\s+/.test(line)) {
+            const items = [];
+            while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+              items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+              i++;
+            }
+            html.push(
+              "<ol>" +
+                items.map((item) => "<li>" + renderInlineMarkdown(item) + "</li>").join("") +
+                "</ol>"
+            );
+            continue;
+          }
+
+          /* Paragraph (with soft line breaks preserved) */
+          const paraLines = [];
+          while (
+            i < lines.length &&
+            lines[i].trim() !== "" &&
+            !/^```/.test(lines[i].trim()) &&
+            !/^\s*#{1,4}\s+/.test(lines[i]) &&
+            !/^\s*(?:[-*]|•)\s+/.test(lines[i]) &&
+            !/^\s*\d+\.\s+/.test(lines[i]) &&
+            !/^\s*([-*_])\1{2,}\s*$/.test(lines[i]) &&
+            !(lines[i].includes("|") && i + 1 < lines.length && isTableSeparator(lines[i + 1]))
+          ) {
+            paraLines.push(renderInlineMarkdown(lines[i]));
+            i++;
+          }
+          if (paraLines.length > 0) {
+            html.push("<p>" + paraLines.join("<br />") + "</p>");
+          }
+        }
+
+        return '<div class="md-body">' + html.join("") + "</div>";
+      }
+
+      /* =========================================================
+         8. CHAT HISTORY PERSISTENCE
+         ========================================================= */
+      function getHistoryKey() {
+        return STORAGE_KEYS.historyPrefix + state.sessionId;
+      }
+
+      function saveHistory() {
+        if (!state.sessionId) return;
+        const trimmed = state.messages.slice(-MAX_HISTORY).map((m) => ({
+          role: m.role,
+          text: m.text,
+          time: m.time
+        }));
+        safeSetStorage(getHistoryKey(), JSON.stringify(trimmed));
+      }
+
+      function loadHistory() {
+        let savedSession = safeGetStorage(STORAGE_KEYS.sessionId);
+        if (!savedSession) {
+          savedSession = generateSessionId();
+          safeSetStorage(STORAGE_KEYS.sessionId, savedSession);
+        }
+        state.sessionId = savedSession;
+
+        const raw = safeGetStorage(getHistoryKey());
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.messages = parsed
+                .filter(
+                  (m) =>
+                    m &&
+                    (m.role === "user" || m.role === "assistant") &&
+                    typeof m.text === "string"
+                )
+                .slice(-MAX_HISTORY)
+                .map((m) => ({
+                  role: m.role,
+                  text: m.text,
+                  time: typeof m.time === "string" ? m.time : formatTime()
+                }));
+            }
+          } catch (err) {
+            state.messages = [];
+          }
+        } else {
+          state.messages = [];
+        }
+
+        renderAllMessages();
+      }
+
+      /* =========================================================
+         9. CHAT UI RENDERING
+         ========================================================= */
+      function scrollChatToBottom() {
+        requestAnimationFrame(() => {
+          el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
+        });
+      }
+
+      function renderEmptyState() {
+        const empty = document.createElement("div");
+        empty.className = "chat-empty";
+        empty.id = "chatEmptyState";
+        empty.innerHTML =
+          '<div class="chat-empty-mark" aria-hidden="true">' +
+          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>' +
+          '<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>' +
+          "</svg>" +
+          "</div>" +
+          "<p>Hi! I'm NutriChef. Tell me what you ate or ask me about recipes, calories and exercise.</p>";
+
+        const chipsWrap = document.createElement("div");
+        chipsWrap.className = "chat-empty-chips";
+        EMPTY_SUGGESTIONS.forEach((text) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chat-empty-chip";
+          btn.textContent = text;
+          btn.addEventListener("click", () => {
+            sendMessage(text);
+          });
+          chipsWrap.appendChild(btn);
+        });
+        empty.appendChild(chipsWrap);
+        el.chatMessages.appendChild(empty);
+      }
+
+      function removeEmptyState() {
+        const empty = document.getElementById("chatEmptyState");
+        if (empty) empty.remove();
+      }
+
+      function renderAllMessages() {
+        el.chatMessages.innerHTML = "";
+        if (state.messages.length === 0) {
+          renderEmptyState();
+          return;
+        }
+        state.messages.forEach((msg) => renderMessage(msg, { skipScroll: true }));
+        scrollChatToBottom();
+      }
+
+      function copyToClipboard(text, btn) {
+        const showFeedback = () => {
+          const original = btn.dataset.label || "Copy";
+          btn.classList.add("is-copied");
+          btn.textContent = "Copied!";
+          window.setTimeout(() => {
+            btn.classList.remove("is-copied");
+            btn.textContent = original;
+          }, 1800);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard
+            .writeText(text)
+            .then(showFeedback)
+            .catch(() => fallbackCopy(text, showFeedback));
+        } else {
+          fallbackCopy(text, showFeedback);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          /* ignore */
+        }
+        document.body.removeChild(ta);
+        onDone();
+      }
+
+      function createAssistantAvatar() {
+        const avatar = document.createElement("span");
+        avatar.className = "msg-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>' +
+          '<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>' +
+          "</svg>";
+        return avatar;
+      }
+
+      function renderMessage(msg, options) {
+        const opts = options || {};
+        removeEmptyState();
+
+        const row = document.createElement("div");
+        row.className = "msg-row " + msg.role;
+
+        if (msg.role === "assistant" || msg.role === "error") {
+          row.appendChild(createAssistantAvatar());
+        }
+
+        const col = document.createElement("div");
+        col.className = "msg-col";
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        if (msg.role === "user") {
+          bubble.textContent = msg.text;
+        } else if (msg.role === "assistant") {
+          bubble.innerHTML = renderMarkdown(msg.text);
+        } else if (msg.role === "error") {
+          const textP = document.createElement("div");
+          textP.textContent = msg.text;
+          bubble.appendChild(textP);
+
+          if (msg.retryText) {
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button";
+            retryBtn.className = "retry-btn";
+            retryBtn.innerHTML =
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>' +
+              '<path d="M21 3v5h-5"/>' +
+              '<path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>' +
+              '<path d="M8 16H3v5"/>' +
+              "</svg>" +
+              "<span>Retry</span>";
+            retryBtn.addEventListener("click", () => {
+              if (state.isSending) return;
+              row.remove();
+              sendMessage(msg.retryText, { isRetry: true });
+            });
+            bubble.appendChild(retryBtn);
+          }
+        }
+
+        col.appendChild(bubble);
+
+        const footer = document.createElement("div");
+        footer.className = "msg-footer";
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "msg-time";
+        timeSpan.textContent = msg.time || formatTime();
+        footer.appendChild(timeSpan);
+
+        if (msg.role === "assistant") {
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-btn";
+          copyBtn.dataset.label = "Copy";
+          copyBtn.setAttribute("aria-label", "Copy assistant reply");
+          copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", () => copyToClipboard(msg.text, copyBtn));
+          footer.appendChild(copyBtn);
+        }
+
+        col.appendChild(footer);
+        row.appendChild(col);
+        el.chatMessages.appendChild(row);
+
+        if (!opts.skipScroll) {
+          scrollChatToBottom();
+        }
+        return row;
+      }
+
+      function showTyping() {
+        hideTyping();
+        removeEmptyState();
+
+        const row = document.createElement("div");
+        row.className = "msg-row assistant";
+        row.id = "typingIndicator";
+        row.setAttribute("aria-label", "NutriChef is typing");
+        row.appendChild(createAssistantAvatar());
+
+        const col = document.createElement("div");
+        col.className = "msg-col";
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.innerHTML =
+          '<div class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></div>';
+        col.appendChild(bubble);
+        row.appendChild(col);
+
+        el.chatMessages.appendChild(row);
+        scrollChatToBottom();
+      }
+
+      function hideTyping() {
+        const indicator = document.getElementById("typingIndicator");
+        if (indicator) indicator.remove();
+      }
+
+      function autoResizeTextarea() {
+        el.chatInput.style.height = "auto";
+        const maxHeight = 118; /* ~5 lines */
+        const nextHeight = Math.min(el.chatInput.scrollHeight, maxHeight);
+        el.chatInput.style.height = nextHeight + "px";
+        updateSendButtonState();
+      }
+
+      function updateSendButtonState() {
+        const hasText = el.chatInput.value.trim().length > 0;
+        el.chatSendBtn.disabled = !hasText || state.isSending;
+      }
+
+      /* =========================================================
+         10. CHAT OPEN / CLOSE / NEW CHAT / SEND
+         ========================================================= */
+      function openChat(initialPrompt) {
+        state.chatOpen = true;
+        el.chatPanel.classList.add("is-open");
+        el.chatLauncher.classList.add("is-hidden");
+        el.chatLauncher.setAttribute("aria-expanded", "true");
+        scrollChatToBottom();
+
+        if (typeof initialPrompt === "string" && initialPrompt.trim()) {
+          sendMessage(initialPrompt.trim());
+        } else {
+          window.setTimeout(() => {
+            if (state.chatOpen) el.chatInput.focus();
+          }, 180);
+        }
+      }
+
+      function closeChat() {
+        state.chatOpen = false;
+        el.chatPanel.classList.remove("is-open");
+        el.chatLauncher.classList.remove("is-hidden");
+        el.chatLauncher.setAttribute("aria-expanded", "false");
+      }
+
+      function newChat() {
+        if (state.activeController) {
+          state.activeController.abort();
+          state.activeController = null;
+        }
+        state.isSending = false;
+        state.lastFailedPrompt = null;
+        hideTyping();
+
+        safeRemoveStorage(getHistoryKey());
+        state.sessionId = generateSessionId();
+        safeSetStorage(STORAGE_KEYS.sessionId, state.sessionId);
+        state.messages = [];
+        renderAllMessages();
+        el.chatInput.value = "";
+        autoResizeTextarea();
+        el.chatInput.focus();
+      }
+
+      function extractReplyText(payload) {
+        const item = Array.isArray(payload) ? payload[0] : payload;
+        if (!item || typeof item !== "object") return null;
+        const candidate = item.reply ?? item.output ?? item.text;
+        if (typeof candidate === "string" && candidate.trim().length > 0) {
+          return candidate;
+        }
+        return null;
+      }
+
+      async function sendMessage(rawText, options) {
+        const opts = options || {};
+        const text = String(rawText !== undefined ? rawText : el.chatInput.value).trim();
+        if (!text || state.isSending) return;
+
+        /* Remove any trailing error banner when retrying */
+        if (opts.isRetry) {
+          state.lastFailedPrompt = null;
+        } else {
+          const userMsg = {
+            role: "user",
+            text: text,
+            time: formatTime()
+          };
+          state.messages.push(userMsg);
+          if (state.messages.length > MAX_HISTORY) {
+            state.messages = state.messages.slice(-MAX_HISTORY);
+          }
+          renderMessage(userMsg);
+          saveHistory();
+        }
+
+        el.chatInput.value = "";
+        autoResizeTextarea();
+
+        state.isSending = true;
+        updateSendButtonState();
+        showTyping();
+
+        const controller = new AbortController();
+        state.activeController = controller;
+        const timeoutId = window.setTimeout(() => {
+          controller.abort();
+        }, CONFIG.REQUEST_TIMEOUT_MS);
+
+        try {
+          const headers = {
+            "Content-Type": "application/json"
+          };
+          const authName = CONFIG.AUTH_HEADER_NAME ? CONFIG.AUTH_HEADER_NAME.trim() : "";
+          if (authName) {
+            headers[authName] = CONFIG.AUTH_HEADER_VALUE;
+          }
+
+          const response = await fetch(CONFIG.WEBHOOK_URL, {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify({
+              chatInput: text,
+              sessionId: state.sessionId
+            }),
+            signal: controller.signal
+          });
+
+          if (!response.ok) {
+            throw new Error("Request returned status " + response.status);
+          }
+
+          const data = await response.json();
+          const replyText = extractReplyText(data);
+          if (!replyText) {
+            throw new Error("No reply field returned from assistant.");
+          }
+
+          hideTyping();
+          const assistantMsg = {
+            role: "assistant",
+            text: replyText,
+            time: formatTime()
+          };
+          state.messages.push(assistantMsg);
+          if (state.messages.length > MAX_HISTORY) {
+            state.messages = state.messages.slice(-MAX_HISTORY);
+          }
+          renderMessage(assistantMsg);
+          saveHistory();
+        } catch (err) {
+          hideTyping();
+          /* Do not display an error bubble if user manually reset via New chat */
+          if (state.activeController === controller) {
+            const isTimeout = err && err.name === "AbortError";
+            const friendlyMessage = isTimeout
+              ? "The request took too long to respond. Please check your connection and try again."
+              : "Sorry, I couldn't reach the NutriChef assistant right now. Please try again in a moment.";
+            state.lastFailedPrompt = text;
+            renderMessage({
+              role: "error",
+              text: friendlyMessage,
+              retryText: text,
+              time: formatTime()
+            });
+          }
+        } finally {
+          window.clearTimeout(timeoutId);
+          if (state.activeController === controller) {
+            state.activeController = null;
+          }
+          state.isSending = false;
+          updateSendButtonState();
+        }
+      }
+
+      /* =========================================================
+         11. IMAGE FALLBACK HANDLING
+         ========================================================= */
+      function bindImageFallbacks() {
+        document.querySelectorAll("img").forEach((img) => {
+          const markBroken = () => {
+            const parent = img.closest(".photo-frame, .hero-media");
+            if (parent) parent.classList.add("is-broken");
+          };
+          img.addEventListener("error", markBroken);
+          if (img.complete && img.naturalWidth === 0) {
+            markBroken();
+          }
+        });
+      }
+
+      /* =========================================================
+         12. EVENT BINDINGS & INITIALIZATION
+         ========================================================= */
+      function bindEvents() {
+        /* Navigation links */
+        document.querySelectorAll("[data-nav]").forEach((link) => {
+          link.addEventListener("click", (e) => {
+            const target = link.getAttribute("data-nav");
+            if (target) {
+              e.preventDefault();
+              navigate(target);
+            }
+          });
+        });
+
+        /* Hash routing (supports browser back/forward) */
+        window.addEventListener("hashchange", handleHashChange);
+
+        /* Mobile drawer controls */
+        el.menuBtn.addEventListener("click", openSidebar);
+        el.sidebarClose.addEventListener("click", closeSidebar);
+        el.sidebarBackdrop.addEventListener("click", closeSidebar);
+
+        /* Theme toggle */
+        el.themeToggle.addEventListener("click", toggleTheme);
+
+        /* Hero prompt form */
+        el.heroForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const prompt = el.heroInput.value.trim();
+          if (!prompt) {
+            openChat();
+            return;
+          }
+          el.heroInput.value = "";
+          openChat(prompt);
+        });
+
+        /* All "Try asking" and hero suggestion chips */
+        document.addEventListener("click", (e) => {
+          const chip = e.target.closest("[data-ask]");
+          if (!chip) return;
+          const prompt = chip.getAttribute("data-ask");
+          if (prompt) openChat(prompt);
+        });
+
+        /* Chat panel controls */
+        el.chatLauncher.addEventListener("click", () => openChat());
+        el.chatCloseBtn.addEventListener("click", closeChat);
+        el.newChatBtn.addEventListener("click", newChat);
+
+        el.chatInput.addEventListener("input", autoResizeTextarea);
+        el.chatInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+          }
+        });
+
+        el.chatSendBtn.addEventListener("click", () => sendMessage());
+
+        /* Keyboard Escape closes mobile sidebar or chat panel */
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (el.sidebar.classList.contains("is-open")) {
+              closeSidebar();
+            } else if (state.chatOpen) {
+              closeChat();
+            }
+          }
+        });
+      }
+
+      function init() {
+        initTheme();
+        bindImageFallbacks();
+        bindEvents();
+        loadHistory();
+        handleHashChange();
+        updateSendButtonState();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    </script>
+  </body>
+</html>
